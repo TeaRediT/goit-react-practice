@@ -1,11 +1,41 @@
 import axios from "axios";
+import { Post } from "../types/post";
 
 axios.defaults.baseURL = "https://jsonplaceholder.typicode.com";
 
-export const fetchPosts = async (searchText, page) => {};
+interface NewPost {
+  title: string;
+  body: string;
+}
 
-export const createPost = async (newPost) => {};
+export const fetchPosts = async (
+  searchText: string,
+  page: number
+): Promise<{ posts: Post[]; totalCount: number }> => {
+  const res = await axios.get<Post[]>(`/posts`, {
+    params: {
+      ...(searchText !== "" && { q: searchText }),
+      _page: page,
+      _limit: 8,
+    },
+  });
 
-export const editPost = async (newDataPost) => {};
+  const totalCount = Number(res.headers["x-total-count"]);
 
-export const deletePost = async (postId) => {};
+  return { posts: res.data, totalCount };
+};
+
+export const createPost = async (newPost: NewPost): Promise<Post> => {
+  const { data } = await axios.post<Post>("/posts", newPost);
+  return data;
+};
+
+export const editPost = async (newDataPost: Post): Promise<Post> => {
+  const { data } = await axios.patch<Post>(`/posts/${newDataPost.id}`, newDataPost);
+  return data;
+};
+
+export const deletePost = async (postId: number): Promise<Post> => {
+  const { data } = await axios.delete(`/posts${postId}`);
+  return data;
+};

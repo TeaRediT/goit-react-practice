@@ -1,5 +1,18 @@
 import css from "./SearchBox.module.css";
 
-export default function SearchBox() {
-  return <input className={css.input} type="text" placeholder="Search posts" />;
+interface SearchBoxProps {
+  onSubmit: (query: string) => void;
+  value: string;
+}
+
+export default function SearchBox({ onSubmit, value }: SearchBoxProps) {
+  return (
+    <input
+      onChange={(e: React.ChangeEvent<HTMLInputElement>) => onSubmit(e.target.value)}
+      className={css.input}
+      type="text"
+      placeholder="Search posts"
+      defaultValue={value}
+    />
+  );
 }
